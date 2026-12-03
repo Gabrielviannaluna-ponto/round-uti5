@@ -2,69 +2,259 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Round UTI 5</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Round UTI 5">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1d2bd8">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Spectral:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{--acc:#1d2bd8}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;font:17px/1.5 -apple-system,system-ui,sans-serif;color:#fff;
-background:linear-gradient(#2434e6,#10168f);padding:max(28px,env(safe-area-inset-top)) 22px max(28px,env(safe-area-inset-bottom))}
-main{max-width:460px;margin:0 auto}
-img.logo{width:96px;height:96px;border-radius:22px;display:block;margin:8px auto 14px;box-shadow:0 8px 24px rgb(0 0 0/.3)}
-h1{font-size:30px;margin:0;text-align:center}
-p.sub{text-align:center;opacity:.85;margin:6px 0 24px}
-.card{background:#fff;color:#14110f;border-radius:18px;padding:20px}
-ol{margin:0;padding-left:22px}li{margin:10px 0}
-.btn{display:block;width:100%;text-align:center;background:var(--acc);color:#fff;border:0;border-radius:12px;padding:14px;font:600 17px inherit;text-decoration:none;margin-top:16px;cursor:pointer}
-.alt{background:#fff;color:var(--acc);border:2px solid #fff}
-.ico{display:inline-block;border:1.5px solid #1d2bd8;border-radius:5px;padding:0 6px;font-size:14px;color:#1d2bd8}
-.hide{display:none}
-small{display:block;margin-top:14px;color:#5d6070}
+/* VOICE: clínico, calmo, direto — uma folha de round de beira-leito.
+   IDEA: o quadro de leitos da UTI, cada leito um cartão com sua lista de tarefas.
+   PICTURE: a própria grade de leitos 11–20 com barras de progresso.
+   COLOUR and TYPE: branco, tinta #14110f, ultramarino #1d2bd8, vermelho só para urgente; Spectral + Inter.
+   LAYOUT: barra de progresso geral, filtros, grade de cartões; empilha no celular. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf2);--mut:light-dark(#5d6070,#a3a6b8);
+--line:light-dark(#e3e4ea,#272a3d);--card:light-dark(#ffffff,#141626);--soft:light-dark(#f4f5fa,#1a1d31);
+--acc:light-dark(#1d2bd8,#8a94ff);--accs:light-dark(#e8eaff,#22265a);--red:light-dark(#c4122f,#ff6b81);--reds:light-dark(#fdecef,#3a1620);
+--ok:light-dark(#1b7a4b,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:600;margin:0;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(30px,4.5vw,44px)}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px);max-width:1280px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between}
+.sub{color:var(--mut);margin:6px 0 0;font-size:15px}
+.prog{flex:1 1 280px;max-width:460px}
+.prog b{font-size:28px;font-family:Spectral,serif}
+.bar{height:10px;background:var(--soft);border-radius:6px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .4s}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:20px}
+.chip,.btn{font:500 14px Inter,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.me{display:flex;gap:8px;align-items:center;margin-left:auto;font-size:14px;color:var(--mut)}
+.me input{width:150px}
+input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 10px}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+.warn{background:var(--accs);color:var(--ink);border-radius:8px;padding:8px 12px;font-size:14px;margin-top:12px;display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.bed{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.bed.vago{background:var(--soft)}
+.bh{display:flex;gap:12px;align-items:center}
+.num{font:600 30px/1 Spectral,serif;min-width:52px}
+.who{flex:1;font-size:14px;color:var(--mut)}
+.who strong{display:block;color:var(--ink);font-size:15px}
+.mini{height:6px;background:var(--soft);border-radius:4px;overflow:hidden}
+.mini i{display:block;height:100%;background:var(--acc)}
+.cnt{font-size:13px;color:var(--mut);white-space:nowrap}
+ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:start;border-radius:8px;padding:2px 4px 2px 0}
+li.urg{background:var(--reds)}
+li label{display:flex;align-items:center;justify-content:center;min-height:44px;cursor:pointer}
+li input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);min-height:0}
+.tx{padding:10px 0 8px;font-size:15px}
+li.done .tx span.t{text-decoration:line-through;color:var(--mut)}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:5px;padding:1px 6px;margin-right:6px;background:var(--accs);color:var(--acc);vertical-align:1px}
+.tag.u{background:var(--red);color:#fff}
+.by{display:block;font-size:12px;color:var(--ok);margin-top:2px}
+.x{border:0;background:none;color:var(--mut);min-width:44px;min-height:44px;cursor:pointer;font-size:18px;border-radius:8px}
+.x:hover{color:var(--red)}
+.add{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px}
+.add .opt{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mut)}
+.add .opt label{display:flex;gap:6px;align-items:center;min-height:36px}
+.adm-only{display:none!important}body.adm .adm-only{display:revert!important}body.adm form.add.adm-only{display:grid!important}body.adm .ctl.adm-only{display:flex!important;flex-direction:column;align-items:end}
+.pal{display:inline-block;font-size:12px;font-weight:600;border-radius:5px;padding:1px 7px;background:var(--soft);color:var(--mut);border:1px solid var(--line);margin-top:3px}
+.modo{font-size:13px;color:var(--mut)}
+#entrar{display:revert}body.adm #entrar{display:none}
+.empty{color:var(--mut);font-size:14px;padding:6px 0}
+.lnk{border:0;background:none;color:var(--acc);font:500 13px Inter,sans-serif;cursor:pointer;padding:8px 0;align-self:start}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);max-width:min(92vw,440px);padding:20px}
+dialog::backdrop{background:rgb(0 0 0/.4)}
+dialog p{margin:0 0 14px}
+.row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+@media(max-width:600px){.me{margin-left:0;width:100%}.me input{flex:1}.add{grid-template-columns:minmax(0,1fr) auto}.add select{grid-column:1}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 </head>
 <body>
-<main>
-<img class="logo" src="apple-touch-icon.png" alt="">
-<h1>Round UTI 5</h1>
-<p class="sub">Pendências por leito · leitos 11 a 20</p>
+<header class="band">
+  <div class="top">
+    <div>
+      <h1>Round UTI 5 · Leitos 11–20</h1>
+      <p class="sub" id="dia"></p>
+    </div>
+    <div class="prog" aria-live="polite">
+      <b id="pct">0%</b> <span id="pctx" class="sub"></span>
+      <div class="bar"><i id="pbar" style="width:0"></i></div>
+    </div>
+  </div>
+  <div class="tools" role="toolbar" aria-label="Filtros">
+    <button class="chip" data-f="pend" aria-pressed="true">A fazer</button>
+    <button class="chip" data-f="all" aria-pressed="false">Tudo</button>
+    <button class="chip" data-f="urg" aria-pressed="false">Urgentes</button>
+    <select id="fcat" aria-label="Filtrar por tipo"><option value="">Todos os tipos</option></select>
+    <div class="me"><label for="nome">Seu nome</label><input id="nome" placeholder="ex.: Ana (5º ano)" autocomplete="name"></div>
+  </div>
+  <div class="tools">
+    <button class="btn pri adm-only" id="rotina">+ Rotina do dia: balanço e fluxograma</button>
+    <button class="btn adm-only" id="limpar">Novo dia: limpar concluídas</button>
+    <button class="btn adm-only" id="prev">Ver como estudante</button>
+    <button class="btn" id="entrar">Modo preceptor</button>
+    <button class="btn" id="instalar">Adicionar à tela de início</button>
+    <span class="modo" id="modo">Modo estudante: marque os itens quando concluir.</span>
+  </div>
+  <p class="note"><span id="sync">Carregando…</span> · Leitos só com iniciais. Paliativos exclusivos recebem só a coleta de fluxograma.</p>
+  <p class="warn" id="warn"></p>
+</header>
+<main class="band" style="padding-top:0"><div class="grid" id="grid"></div></main>
 
-<div class="card" id="ios">
-<strong>Instale no iPhone em 3 toques:</strong>
-<ol>
-<li>Abra esta página no <b>Safari</b>.</li>
-<li>Toque em <span class="ico">Compartilhar ⇪</span> na barra de baixo.</li>
-<li>Toque em <b>Adicionar à Tela de Início</b> e depois em <b>Adicionar</b>.</li>
-</ol>
-<small>O ícone e o nome já vêm prontos. Depois é só abrir pelo ícone.</small>
-</div>
+<dialog id="pinD"><form id="pinF"><p><b>Modo preceptor</b><br>Digite o PIN para adicionar e editar pendências.</p>
+<input id="pinI" type="password" inputmode="numeric" autocomplete="off" aria-label="PIN" style="width:100%;margin-bottom:12px">
+<p id="pinE" style="color:var(--red);display:none">PIN incorreto.</p>
+<div class="row"><button type="button" class="btn" id="pinNo">Cancelar</button><button class="btn pri">Entrar</button></div></form></dialog>
+<dialog id="instD"><p><b>Adicionar à tela de início</b> (opcional)</p>
+<p><b>iPhone:</b> abra este site no Safari, toque em Compartilhar (quadrado com seta) e depois em <b>Adicionar à Tela de Início</b>. O ícone já vem pronto.</p>
+<p><b>Android:</b> no Chrome, toque no menu ⋮ e em <b>Adicionar à tela inicial</b> (ou <b>Instalar app</b>).</p>
+<div class="row"><button class="btn" id="instAnd" style="display:none">Instalar agora</button><button class="btn pri" id="instOk">Entendi</button></div></dialog>
+<dialog id="dlg"><p id="dmsg"></p><div class="row"><button class="btn" id="dno">Cancelar</button><button class="btn pri" id="dok">Confirmar</button></div></dialog>
 
-<div class="card hide" id="android">
-<strong>Instale no Android:</strong>
-<button class="btn" id="inst">Instalar o app</button>
-<small>Se o botão não aparecer: menu ⋮ do Chrome &gt; Adicionar à tela inicial.</small>
-</div>
-
-<a class="btn alt" id="abrir" href="https://claude.ai/artifact/BFSkMtTYj5SHfFg5Pmat4D">Abrir o app agora</a>
-<p style="text-align:center;font-size:14px;opacity:.8;margin-top:16px">Para marcar os itens, entre com a conta do Claude que o preceptor liberou.</p>
-</main>
 <script>
 {
-const URL_APP="https://claude.ai/artifact/BFSkMtTYj5SHfFg5Pmat4D";
-const standalone=window.navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
-if(standalone){location.replace(URL_APP)}
-const android=/android/i.test(navigator.userAgent);
-let ev=null;
-if(android){document.getElementById("ios").classList.add("hide");document.getElementById("android").classList.remove("hide")}
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e});
-document.getElementById("inst").addEventListener("click",()=>{if(ev){ev.prompt();ev=null}});
+const API="https://script.google.com/macros/s/AKfycbw4gSsG6DxXfdgpoVGIBJtG9rHuynbV74UzCl-pLhg4w5-tgVE4Ee6FhHrGik--7Ac/exec";
+const CATS=["Pendência","Balanço","Fluxograma","Gasometria","Exames"];
+const R_BAL=["Balanço","Coletar balanço hídrico das 24h e passar para a planilha"],R_FLU=["Fluxograma","Coletar fluxograma (sinais vitais, HGT e dados do dia)"];
+const rotina=l=>l.pal?[R_FLU]:[R_BAL,R_FLU];
+let S={dia:"",leitos:[]},adm=false,preview=false,pin="",busy=0,filtro="pend",cat="";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const hoje=()=>{const d=new Date();return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")};
+const hora=()=>{const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||"";if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return ""}};
+let nome=ls("round-nome");pin=ls("round-pin");
+$("nome").value=nome;
+$("nome").addEventListener("input",e=>{nome=e.target.value.trim();ls("round-nome",nome)});
+$("fcat").innerHTML+=CATS.map(c=>`<option>${esc(c)}</option>`).join("");
+function aviso(t){$("warn").textContent=t;$("warn").style.display=t?"block":"none"}
+function sync(t){$("sync").textContent=t}
+
+function render(){
+  document.body.classList.toggle("adm",adm&&!preview);
+  $("modo").textContent=adm&&!preview?"Modo preceptor: você adiciona e edita as pendências.":"Modo estudante: marque os itens quando concluir.";
+  $("prev").textContent=preview?"Voltar ao modo preceptor":"Ver como estudante";
+  $("dia").textContent=(S.dia?"Plantão de "+S.dia+" · ":"")+"marque cada item quando concluir";
+  let tot=0,ok=0;
+  S.leitos.forEach(l=>{if(!l.vago)l.t.forEach(t=>{tot++;if(t.d)ok++})});
+  const p=tot?Math.round(ok/tot*100):0;
+  $("pct").textContent=p+"%";$("pctx").textContent=`${ok} de ${tot} itens concluídos`;$("pbar").style.width=p+"%";
+  const ae=document.activeElement,keep=ae&&ae.closest&&ae.closest("form.add")?{l:ae.closest("form.add").dataset.l,v:ae.value,n:ae.name}:null;
+  $("grid").innerHTML=S.leitos.map(l=>{
+    const feitos=l.t.filter(t=>t.d).length;
+    const vis=l.t.filter(t=>(filtro==="all"||(filtro==="pend"&&!t.d)||(filtro==="urg"&&t.u&&!t.d))&&(!cat||t.c===cat));
+    const head=`<div class="bh"><span class="num">${esc(l.n)}</span><span class="who"><strong>${l.vago?"Vago":esc(l.p)||"Sem identificação"}</strong>${l.vago?"":`${feitos}/${l.t.length} feitos`}${l.pal&&!l.vago?`<br><span class="pal">Paliativo exclusivo</span>`:""}</span>
+      <span class="adm-only ctl">${l.vago?"":`<button class="lnk" data-act="pal" data-l="${esc(l.n)}">${l.pal?"Tirar paliativo":"Paliativo exclusivo"}</button>`}<button class="lnk" data-act="vago" data-l="${esc(l.n)}">${l.vago?"Ocupar":"Marcar vago"}</button></span></div>`;
+    if(l.vago)return `<section class="bed vago" aria-label="Leito ${esc(l.n)}">${head}</section>`;
+    const items=vis.length?`<ul>${vis.map(t=>`<li class="${t.d?"done":""} ${t.u&&!t.d?"urg":""}">
+      <label><input type="checkbox" data-act="chk" data-l="${esc(l.n)}" data-t="${esc(t.id)}" ${t.d?"checked":""} aria-label="Concluído: ${esc(t.x)}"></label>
+      <div class="tx"><span class="tag ${t.u?"u":""}">${t.u?"Urgente · ":""}${esc(t.c)}</span><span class="t">${esc(t.x)}</span>${t.d?`<span class="by">✓ ${esc(t.d.por||"sem nome")} · ${esc(t.d.em)}</span>`:""}</div>
+      <button class="x adm-only" data-act="del" data-l="${esc(l.n)}" data-t="${esc(t.id)}" aria-label="Remover: ${esc(t.x)}">×</button></li>`).join("")}</ul>`
+      :`<p class="empty">${l.t.length?"Nada pendente neste filtro.":"Sem pendências."}</p>`;
+    return `<section class="bed" aria-label="Leito ${esc(l.n)}">${head}<div class="mini"><i style="width:${l.t.length?Math.round(feitos/l.t.length*100):0}%"></i></div>${items}
+      <form class="add adm-only" data-l="${esc(l.n)}"><input name="x" placeholder="Nova pendência do leito ${esc(l.n)}" aria-label="Nova pendência do leito ${esc(l.n)}" required>
+      <select name="c" aria-label="Tipo">${CATS.map(c=>`<option>${esc(c)}</option>`).join("")}</select><button class="btn pri" aria-label="Adicionar">+</button>
+      <div class="opt"><label><input type="checkbox" name="u"> Urgente</label></div></form></section>`;
+  }).join("");
+  if(keep){const f=document.querySelector(`form.add[data-l="${keep.l}"]`);if(f&&f[keep.n]){f[keep.n].value=keep.v;f[keep.n].focus()}}
+}
+
+async function api(body){
+  const r=body?await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)}):await fetch(API+"?t="+Date.now());
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  return r.json();
+}
+async function carregar(){
+  if(busy||document.querySelector("dialog[open]"))return;
+  try{const st=await api();if(busy)return;if(st&&st.leitos){S=st;aviso("");sync("Atualizado às "+hora());render()}}
+  catch(e){sync("Sem conexão");aviso("Não foi possível atualizar a lista. Verifique a internet; as marcações voltam a sincronizar sozinhas.")}
+}
+async function enviar(body){
+  busy++;sync("Salvando…");
+  try{const st=await api(body);if(st&&st.erro==="pin"){adm=false;pin="";ls("round-pin",null);aviso("PIN inválido. Entre de novo no modo preceptor.")}else if(st&&st.leitos){S=st;aviso("");sync("Salvo às "+hora())}}
+  catch(e){aviso("Não foi possível salvar. Tente de novo em instantes.");sync("Erro ao salvar")}
+  finally{busy--;render()}
+}
+// preceptor: aplica a mudança sobre a versão mais recente da planilha
+async function mudar(fn){
+  busy++;
+  try{const st=await api();fn(st);S=st;render();busy--;await enviar({op:"save",pin,st})}
+  catch(e){busy=Math.max(0,busy-1);aviso("Não foi possível salvar. Tente de novo em instantes.")}
+}
+const Lx=(st,n)=>st.leitos.find(l=>l.n===+n);
+
+let pend=null;
+function pedir(msg,fn){$("dmsg").textContent=msg;pend=fn;$("dlg").showModal()}
+$("dno").onclick=()=>{$("dlg").close();pend=null};
+$("dok").onclick=()=>{$("dlg").close();if(pend)pend();pend=null};
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-f]");
+  if(b){filtro=b.dataset.f;document.querySelectorAll("[data-f]").forEach(c=>c.setAttribute("aria-pressed",c===b));render();return}
+  const a=e.target.closest("[data-act]");if(!a||!adm)return;
+  const n=a.dataset.l,id=a.dataset.t,l=Lx(S,n);
+  if(a.dataset.act==="del"){const t=l.t.find(t=>t.id===id);pedir(`Remover "${t.x}" do leito ${n}?`,()=>mudar(st=>{const L=Lx(st,n);L.t=L.t.filter(x=>x.id!==id)}))}
+  if(a.dataset.act==="pal")mudar(st=>{const L=Lx(st,n);L.pal=!L.pal;if(L.pal)L.t=L.t.filter(t=>!(t.x===R_BAL[1]&&!t.d))});
+  if(a.dataset.act==="vago"){if(!l.vago&&l.t.length)pedir(`Marcar o leito ${n} como vago? As pendências dele serão apagadas.`,()=>mudar(st=>{const L=Lx(st,n);L.vago=true;L.p="";L.pal=false;L.t=[]}));else mudar(st=>{const L=Lx(st,n);L.vago=!L.vago})}
+});
+document.addEventListener("change",e=>{
+  const a=e.target;if(a.id==="fcat"){cat=a.value;render();return}
+  if(a.dataset.act!=="chk")return;
+  const t=Lx(S,a.dataset.l).t.find(t=>t.id===a.dataset.t);
+  const em=hoje()+" "+hora();t.d=a.checked?{por:nome,em}:null;render();
+  enviar({op:"chk",n:+a.dataset.l,id:a.dataset.t,done:a.checked,por:nome,em});
+});
+document.addEventListener("submit",e=>{
+  if(e.target.id==="pinF")return;
+  e.preventDefault();const f=e.target,n=f.dataset.l,x=f.x.value.trim();if(!x||!adm)return;
+  const item={id:uid(),c:f.c.value,x,u:f.u.checked,d:null};f.x.value="";
+  mudar(st=>Lx(st,n).t.push(item));
+});
+$("prev").onclick=()=>{preview=!preview;render()};
+$("rotina").onclick=()=>pedir("Adicionar a coleta de balanço e de fluxograma em todos os leitos ocupados? Os paliativos exclusivos recebem só o fluxograma.",()=>mudar(st=>{
+  st.leitos.forEach(l=>{if(l.vago)return;rotina(l).forEach(([c,x])=>{if(!l.t.some(t=>t.x===x&&!t.d))l.t.push({id:uid(),c,x,u:false,d:null})})})}));
+$("limpar").onclick=()=>pedir("Começar um novo dia? Os itens concluídos serão apagados e as pendências abertas continuam.",()=>mudar(st=>{
+  st.leitos.forEach(l=>l.t=l.t.filter(t=>!t.d));st.dia=hoje()+"/"+new Date().getFullYear()}));
+
+// modo preceptor por PIN
+$("entrar").onclick=()=>{$("pinE").style.display="none";$("pinI").value="";$("pinD").showModal();$("pinI").focus()};
+$("pinNo").onclick=()=>$("pinD").close();
+$("pinF").addEventListener("submit",async e=>{
+  e.preventDefault();const v=$("pinI").value.trim();
+  try{const r=await fetch(API+"?pin="+encodeURIComponent(v)).then(r=>r.json());
+    if(r.ok){pin=v;ls("round-pin",v);adm=true;preview=false;$("pinD").close();render()}else $("pinE").style.display="block"}
+  catch(err){$("pinE").textContent="Sem conexão. Tente de novo.";$("pinE").style.display="block"}
+});
+if(pin)fetch(API+"?pin="+encodeURIComponent(pin)).then(r=>r.json()).then(r=>{adm=!!r.ok;if(!r.ok){pin="";ls("round-pin",null)}render()}).catch(()=>{});
+
+// instalar (opcional)
+let bip=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();bip=e;$("instAnd").style.display=""});
+$("instalar").onclick=()=>$("instD").showModal();
+$("instOk").onclick=()=>$("instD").close();
+$("instAnd").onclick=()=>{if(bip){bip.prompt();bip=null;$("instD").close()}};
+if(navigator.standalone===true||matchMedia("(display-mode: standalone)").matches)$("instalar").style.display="none";
+
+render();carregar();
+setInterval(carregar,15000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)carregar()});
 }
 </script>
 </body>
