@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Round UTI 5</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Round UTI 5">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1d2bd8">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--acc:#1d2bd8}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:17px/1.5 -apple-system,system-ui,sans-serif;color:#fff;
+background:linear-gradient(#2434e6,#10168f);padding:max(28px,env(safe-area-inset-top)) 22px max(28px,env(safe-area-inset-bottom))}
+main{max-width:460px;margin:0 auto}
+img.logo{width:96px;height:96px;border-radius:22px;display:block;margin:8px auto 14px;box-shadow:0 8px 24px rgb(0 0 0/.3)}
+h1{font-size:30px;margin:0;text-align:center}
+p.sub{text-align:center;opacity:.85;margin:6px 0 24px}
+.card{background:#fff;color:#14110f;border-radius:18px;padding:20px}
+ol{margin:0;padding-left:22px}li{margin:10px 0}
+.btn{display:block;width:100%;text-align:center;background:var(--acc);color:#fff;border:0;border-radius:12px;padding:14px;font:600 17px inherit;text-decoration:none;margin-top:16px;cursor:pointer}
+.alt{background:#fff;color:var(--acc);border:2px solid #fff}
+.ico{display:inline-block;border:1.5px solid #1d2bd8;border-radius:5px;padding:0 6px;font-size:14px;color:#1d2bd8}
+.hide{display:none}
+small{display:block;margin-top:14px;color:#5d6070}
+</style>
+</head>
+<body>
+<main>
+<img class="logo" src="apple-touch-icon.png" alt="">
+<h1>Round UTI 5</h1>
+<p class="sub">Pendências por leito · leitos 11 a 20</p>
+
+<div class="card" id="ios">
+<strong>Instale no iPhone em 3 toques:</strong>
+<ol>
+<li>Abra esta página no <b>Safari</b>.</li>
+<li>Toque em <span class="ico">Compartilhar ⇪</span> na barra de baixo.</li>
+<li>Toque em <b>Adicionar à Tela de Início</b> e depois em <b>Adicionar</b>.</li>
+</ol>
+<small>O ícone e o nome já vêm prontos. Depois é só abrir pelo ícone.</small>
+</div>
+
+<div class="card hide" id="android">
+<strong>Instale no Android:</strong>
+<button class="btn" id="inst">Instalar o app</button>
+<small>Se o botão não aparecer: menu ⋮ do Chrome &gt; Adicionar à tela inicial.</small>
+</div>
+
+<a class="btn alt" id="abrir" href="https://claude.ai/artifact/BFSkMtTYj5SHfFg5Pmat4D">Abrir o app agora</a>
+<p style="text-align:center;font-size:14px;opacity:.8;margin-top:16px">Para marcar os itens, entre com a conta do Claude que o preceptor liberou.</p>
+</main>
+<script>
+{
+const URL_APP="https://claude.ai/artifact/BFSkMtTYj5SHfFg5Pmat4D";
+const standalone=window.navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+if(standalone){location.replace(URL_APP)}
+const android=/android/i.test(navigator.userAgent);
+let ev=null;
+if(android){document.getElementById("ios").classList.add("hide");document.getElementById("android").classList.remove("hide")}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e});
+document.getElementById("inst").addEventListener("click",()=>{if(ev){ev.prompt();ev=null}});
+}
+</script>
+</body>
+</html>
